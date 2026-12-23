@@ -33,13 +33,6 @@ export default async function handler(req, res) {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.setHeader('Cache-Control', 'no-store');
   if (!process.env.STATS_KEY || req.query.key !== process.env.STATS_KEY) return res.status(404).send('Not found');
-  if (req.query.diag === '1') { // which Vercel resources the token can reach (statuses only)
-    const h = { Authorization: `Bearer ${process.env.VERCEL_STATS_TOKEN}` }, out = {};
-    for (const [k, u] of [['user', '/v2/user'], ['team', `/v2/teams/${TEAM}`], ['project', `/v9/projects/${PROJECT}?teamId=${TEAM}`], ['schema', `/v2/observability/schema/${METRIC}?teamId=${TEAM}`]]) {
-      const r = await fetch('https://api.vercel.com' + u, { headers: h }); out[k] = r.status; if (!r.ok) out[k + '_msg'] = (await r.text()).slice(0, 160);
-    }
-    return res.status(200).json(out);
-  }
   try {
     const now = new Date(Date.now() - OFFSET * 3600e3);
     let y = now.getUTCFullYear(), m = now.getUTCMonth() - 1;
